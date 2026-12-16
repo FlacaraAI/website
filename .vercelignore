@@ -6,6 +6,6 @@ tools/gradient/
 .env*
 .vercel
 
-# rendered promo videos (built from promo/promo.html via promo/render.mjs)
-promo/out/
+# ad source files, music samples and rendered videos: never part of the site
+promo/
 .agents/

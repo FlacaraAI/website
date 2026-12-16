@@ -33,6 +33,23 @@ function loadAssets(base) {
   return assets[base];
 }
 
+// The phone is drawn unbranded: drop the maker's mark on its back. It is one
+// flat mesh, plus the matching cut-out faces in the camera-plate mesh.
+function hidePhoneMark(phone) {
+  phone.traverse((o) => {
+    if (!o.isMesh) return;
+    if (o.name === 'IykfmVvLplTsTEW') o.visible = false;
+    if (o.name === 'TakBsdEjEytCAMK') {
+      const g = o.geometry = o.geometry.clone(), p = g.attributes.position, ix = g.index, keep = [];
+      for (let i = 0; i < ix.count; i += 3) {
+        const f = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)];
+        if (f.some((k) => p.getY(k) > 1.3)) keep.push(...f);
+      }
+      g.setIndex(keep);
+    }
+  });
+}
+
 export async function createScene(renderer, base = '') {
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -48,6 +65,7 @@ export async function createScene(renderer, base = '') {
   const [phG, dvG] = await loadAssets(base);
   const ph = { scene: phG.scene.clone(true) }, dv = { scene: dvG.scene.clone(true) };
   const phone = ph.scene;
+  hidePhoneMark(phone);
   // centred on the phone body (measured before the device goes on), so a
   // turn about the vertical axis keeps the phone in place and the housing
   // swings round it; framed with room for the housing's overhang
